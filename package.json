@@ -1,6 +1,6 @@
 {
   "name": "field-assist",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "description": "Making reading/populating input fields easy and  fun",
   "main": "lib/field-assist.js",
   "module": "lib/field-assist.js",
