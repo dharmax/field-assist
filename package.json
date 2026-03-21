@@ -5,6 +5,11 @@
   "main": "lib/field-assist.js",
   "module": "lib/field-assist.js",
   "types": "lib/field-assist.d.ts",
+  "type": "module",
+  "files": [
+    "lib"
+  ],
+  "sideEffects": false,
   "scripts": {
     "test": "vitest",
     "build": "npx tsc",
