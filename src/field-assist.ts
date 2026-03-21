@@ -28,7 +28,8 @@ function normalizeValue(e: HTMLInputElement, context: any, root: HTMLElement) {
             } catch (err) { console.error(`Field ${ref} invalid validator`, err) }
         }
     }
-    return e.checkValidity() ? value : Invalid
+    const isValid = typeof e.checkValidity === 'function' ? e.checkValidity() : true
+    return isValid ? value : Invalid
 }
 
 const Invalid = Symbol('Invalid')
