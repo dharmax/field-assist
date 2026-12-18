@@ -5,6 +5,14 @@ import { describe, it, expect } from 'vitest';
 import { collectValues, populateFields } from '../src/field-assist';
 
 describe('collectValues', () => {
+    it('keeps the value of a custom ref field that has no native validity method', () => {
+        const form = document.createElement('form');
+        const field = Object.assign(document.createElement('custom-field'), { value: 'Own pace' });
+        field.setAttribute('ref', 'profile.pace');
+        form.append(field);
+        expect(collectValues(form)).toEqual({profile: {pace: 'Own pace'}});
+    });
+
     it('should collect simple input values', () => {
         const container = document.createElement('div');
         container.innerHTML = `
