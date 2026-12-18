@@ -1,3 +1,6 @@
+/** Responsibility: Map form fields and render grouped forms and wizards. Scope: DOM binding and metadata. */
+import { assistField, type QuickValues } from './quick-values.js';
+export { assistField, type QuickValues };
 export declare function collectValues(node: HTMLElement, context?: any, keyFieldName?: string): {
     [ref: string]: any;
 };
@@ -66,6 +69,7 @@ export type FieldMetaData = FormMetaData | {
         [name: string]: string;
     };
     defaultValue?: any;
+    quickValues?: QuickValues;
     nested?: any[] | object;
     options?: {
         text: string;
