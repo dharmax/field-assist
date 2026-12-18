@@ -11,9 +11,9 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "test": "vitest",
-    "build": "npx tsc",
-    "prepare": "npm run build"
+    "test": "bun test",
+    "build": "tsc",
+    "prepare": "tsc"
   },
   "repository": {
     "type": "git",
@@ -35,7 +35,7 @@
   "homepage": "https://github.com/dharmax/field-assist",
   "devDependencies": {
     "jsdom": "^29.0.1",
-    "typescript": "^5.3.3",
-    "vitest": "^4.1.0"
-  }
+    "typescript": "^5.3.3"
+  },
+  "packageManager": "bun@1.4.5"
 }

@@ -1,8 +1,11 @@
-/**
- * @vitest-environment jsdom
- */
-import { describe, it, expect } from 'vitest';
+// Exercises real form interactions through the public Field Assist entry point.
+import { afterEach, beforeEach, describe, it, expect } from 'bun:test';
+import { useDom } from './dom';
 import { collectValues, populateFields } from '../src/field-assist';
+let closeDom: () => void;
+beforeEach(() => { closeDom = useDom(); });
+afterEach(() => closeDom());
+
 
 describe('collectValues', () => {
     it('keeps the value of a custom ref field that has no native validity method', () => {

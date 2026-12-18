@@ -1,8 +1,11 @@
-/**
- * @vitest-environment jsdom
- */
-import { describe, it, expect } from 'vitest';
+// Exercises real form interactions through the public Field Assist entry point.
+import { afterEach, beforeEach, describe, it, expect } from 'bun:test';
+import { useDom } from './dom';
 import { AutoForm, Wizard } from '../src/field-assist';
+let closeDom: () => void;
+beforeEach(() => { closeDom = useDom(); });
+afterEach(() => closeDom());
+
 
 describe('AutoForm Grouping and Wizard', () => {
     it('should group fields in a normal form', () => {
@@ -30,7 +33,7 @@ describe('AutoForm Grouping and Wizard', () => {
         expect(contactGroup.querySelectorAll('input').length).toBe(1);
     });
 
-    it('should handle wizard mode navigation', () => {
+    it('lets a user move between steps without overriding the app layout or losing entered text', () => {
         const meta = {
             step1Field: { label: 'S1', group: 'step1', componentType: 'input' },
             step2Field: { label: 'S2', group: 'step2', componentType: 'input' }
@@ -43,24 +46,25 @@ describe('AutoForm Grouping and Wizard', () => {
 
         
         const data = { step1Field: '', step2Field: '' };
-        const formEl = form.render(data);
+        const css = document.createElement('style');
+        css.textContent = '[data-group="step1"] { display: grid; } [data-group="step2"] { display: flex; }';
+        document.head.append(css);
+        const formEl = form.render(data, document.body);
 
         const s1 = formEl.querySelector('[data-group="step1"]') as HTMLElement;
         const s2 = formEl.querySelector('[data-group="step2"]') as HTMLElement;
 
-        // Step 1 should be visible, Step 2 hidden
-        expect(s1.style.display).toBe('block');
-        expect(s2.style.display).toBe('none');
+        const display = (page: HTMLElement) => document.defaultView!.getComputedStyle(page).display;
+        expect([display(s1), display(s2)]).toEqual(['grid', 'none']);
+        const firstAnswer = s1.querySelector('input')!;
+        firstAnswer.value = 'Saved while navigating';
 
-        // Go to next step
         form.next();
-        expect(s1.style.display).toBe('none');
-        expect(s2.style.display).toBe('block');
+        expect([display(s1), display(s2)]).toEqual(['none', 'flex']);
 
-        // Go to previous step
         form.prev();
-        expect(s1.style.display).toBe('block');
-        expect(s2.style.display).toBe('none');
+        expect([display(s1), display(s2)]).toEqual(['grid', 'none']);
+        expect(firstAnswer.value).toBe('Saved while navigating');
     });
 });
 
