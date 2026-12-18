@@ -1,3 +1,7 @@
+/** Responsibility: Map form fields and render grouped forms and wizards. Scope: DOM binding and metadata. */
+import {assistField, type QuickValues} from './quick-values.js'
+export {assistField, type QuickValues}
+
 const DEFAULT_KEY_FIELDNAME = 'ref'
 
 function normalizeValue(e: HTMLInputElement, context: any, root: HTMLElement) {
@@ -156,7 +160,7 @@ export class AutoForm {
                 let groupContainer = container.querySelector(`[data-group="${groupName}"]`) as HTMLElement
                 if (!groupContainer) {
                     const gmd = this.groups[groupName] || {}
-                    groupContainer = ce('div', 'field-group')
+                    groupContainer = ce('div', 'field-group' + (gmd.class ? ' '+gmd.class : ''))
                     groupContainer.setAttribute('data-group', groupName)
                     if (this instanceof Wizard) groupContainer.style.display = 'none'
                     if (gmd.label || (groupName === 'default' && !gmd.label)) {
@@ -237,6 +241,12 @@ export class AutoForm {
         const [block, label] = CE('div', ce('label'), node, ce('span', 'error-message'))
         // @ts-ignore
         label.textContent = fmt.label
+        if ((node instanceof HTMLInputElement && !['checkbox','radio','file'].includes(node.type)) || node instanceof HTMLTextAreaElement) {
+            const config=fmt as {quickValues?:QuickValues, defaultValue?:string|number}
+            const initial=value ?? config.defaultValue
+            if(initial!=null)node.defaultValue=String(initial)
+            if(config.quickValues)assistField(node,config.quickValues)
+        }
         return block
     }
 
@@ -286,7 +296,7 @@ export class Wizard extends AutoForm {
         let idx = typeof step === 'number' ? step : pages.indexOf(this.form.querySelector(`[data-group="${step}"]`) as any)
         if (idx < 0 || idx >= pages.length) return
         if (pages[this.currentStepIndex]) pages[this.currentStepIndex].style.display = 'none'
-        pages[idx].style.display = 'block'
+        pages[idx].style.display = ''
         const old = this.currentStepIndex; this.currentStepIndex = idx
         if (this.onPageChange) this.onPageChange({ newIndex: idx, oldIndex: old, total: pages.length })
     }
@@ -297,7 +307,7 @@ export type GroupMetaData = { [groupName: string]: { label?: string, class?: str
 export type FieldMetaData = FormMetaData | {
     label: string; validator?: (value: any) => boolean; tooltip?: string; helpText?: string; group?: string;
     componentType: 'table' | 'textarea' | 'checkbox' | 'date' | 'number' | 'radio' | 'input' | 'select' | 'object';
-    attributes?: { [name: string]: string }; defaultValue?: any; nested?: any[] | object; options?: { text: string, value: string }[] | string; dependency?: string
+    attributes?: { [name: string]: string }; defaultValue?: any; quickValues?: QuickValues; nested?: any[] | object; options?: { text: string, value: string }[] | string; dependency?: string
 }
 
 function cie(type = 'text', name?: string, value?: string) {

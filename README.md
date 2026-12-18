@@ -266,3 +266,16 @@ See [api.md](./api.md) for detailed function signatures and properties.
 
 ## License
 [ISC](https://opensource.org/licenses/ISC)
+
+## Editable quick choices
+
+Set a scalar field's `defaultValue` and `quickValues` on AutoForm or Wizard. Supplied data takes precedence. For a native control use the same helper directly.
+
+```ts
+const choices = assistField(minutes, [5, 10, {label:'Half an hour',value:30}], 5)
+const names = assistField(title, field => recentNames(field.form))
+names.refresh() // after the available choices change
+names.destroy() // remove the buttons and listener when unmounting
+```
+
+A choice may compute its value on click (useful for relative dates). Selection emits input and change, never submit. Style .quick-values and [aria-pressed=true] in the host.

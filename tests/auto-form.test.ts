@@ -40,6 +40,7 @@ describe('AutoForm Grouping and Wizard', () => {
             step1: { label: 'Step 1' },
             step2: { label: 'Step 2' }
         };
+
         
         const data = { step1Field: '', step2Field: '' };
         const formEl = form.render(data);
@@ -62,3 +63,19 @@ describe('AutoForm Grouping and Wizard', () => {
         expect(s2.style.display).toBe('none');
     });
 });
+
+it('offers editable defaults and fresh choices without submitting the form',()=>{
+    const form=new AutoForm({
+        minutes:{label:'Minutes',componentType:'number',defaultValue:5,quickValues:[5,15]},
+        note:{label:'Title',componentType:'input',quickValues:()=>[{label:'Reuse',value:'Writing'}]}
+    }).render({minutes:null,note:'Draft'})
+    const input=form.querySelector('input')!
+    expect(input.value).toBe('5')
+    const buttons=form.querySelectorAll('button')
+    expect(buttons[1].type).toBe('button')
+    buttons[1].click()
+    expect(input.value).toBe('15')
+    expect(form.querySelectorAll('input')[1].value).toBe('Draft')
+    buttons[2].click()
+    expect(form.querySelectorAll('input')[1].value).toBe('Writing')
+})
